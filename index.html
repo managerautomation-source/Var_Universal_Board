@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Universal water-treatment controller board: plan and cost estimate</title><meta name="claude:search" content="Interactive plan for one controller board with RO, UF, pump and IoT gateway profiles. Compares used blocks, I/O channel counts, IC changes, RS-485 and Wi-Fi or 4G options, and an estimated per-unit build cost. Resembles a bill of materials explorer."><style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#5d6b7c;--ln:#d9dee5;--a:#2563a8;--at:#e3eefa;--g:#2e8b57;--gt:#e1f3e9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--card:#1b232c;--tx:#e8edf2;--mu:#9aa8b8;--ln:#2d3844;--a:#6aa6e8;--at:#1f3550;--g:#5cc08a;--gt:#1d3b2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171d;--card:#1b232c;--tx:#e8edf2;--mu:#9aa8b8;--ln:#2d3844;--a:#6aa6e8;--at:#1f3550;--g:#5cc08a;--gt:#1d3b2c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 4px}
+.n{color:var(--mu);font-size:13px;margin:0 0 8px}.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.sel button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}.sel button.on{background:var(--at);border-color:var(--a);color:var(--a)}
+.bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.bd h3{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:600}
+.ch{border:1px solid var(--ln);border-radius:8px;padding:6px 10px;margin:0 0 6px;font-size:14px}.ch.a{background:var(--at);border-color:var(--a);color:var(--a)}.ch.o{border-style:dashed}.ch.x{opacity:.35}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:600px}th,td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:center}th{color:var(--mu);font-weight:600}th:first-child,td:first-child,td.l{text-align:left}td.l{color:var(--mu)}
+tr.t td{font-weight:600;border-top:2px solid var(--ln)}.p{display:inline-block;min-width:42px;border-radius:6px;padding:1px 7px;font-size:12px}.p.a{background:var(--at);color:var(--a)}.p.o{border:1px dashed var(--mu)}.p.x{color:var(--mu);opacity:.6}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.k div{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.k b{display:block;font-size:20px}.k span{font-size:12px;color:var(--mu)}
+.r{display:grid;grid-template-columns:90px 1fr 130px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.tr{position:relative;height:16px;background:var(--ln);border-radius:4px;opacity:.9}.tr i{position:absolute;top:0;bottom:0;background:var(--a);border-radius:4px;min-width:3px}.tr u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tx)}
+.r.s .tr i{background:var(--g)}
+@media print{:root{--bg:#fff;--card:#fff;--tx:#111;--mu:#444;--ln:#ccc}.tw{overflow:visible}table{min-width:0}.c,h2{break-inside:avoid}}
+</style></head><body><main>
+<h1>Universal controller board: plan and cost estimate</h1>
+<p class="n">One board for RO, UF, pump and an IoT gateway profile. Pick a profile and a connectivity option; every section below updates. Counts and costs are my estimates for small batches in India, not quotes.</p>
+<div class="sel" id="sp"></div><div class="sel" id="sc"></div>
+<h2>1. Board blocks</h2><p class="n">Solid = used, dashed = optional, faint = not fitted.</p><div class="c bd" id="bd"></div>
+<h2>2. I/O channels</h2><p class="n">Required + optional per profile, including RS-485 and the IoT slot.</p><div class="c tw" id="io"></div>
+<h2>3. IC and block changes</h2><div class="c tw" id="ic"></div>
+<h2>4. Estimated build cost per unit</h2><div id="ck" class="k"></div><div class="c tw" id="ct"></div>
+<h2>5. All profiles compared</h2><p class="n">Bars show the low to high range for the chosen connectivity; the black mark is the midpoint.</p><div class="c" id="cb"></div><div id="cm" class="k"></div>
+<p class="n" style="margin-top:20px">Excluded: GST, development and tooling, certification, warranty and scrap, freight, and cloud or SIM running costs. Channel counts assume two pumps per profile, one flush valve for RO and five or six valves for UF. Unit costs are rough small-batch ranges to be replaced with distributor and assembler quotes.</p>
+</main><script>
+const Z=[0,0,0,0,0],PN=["RO","UF","Pump","Gateway","Universal"],CN=["No connectivity","RS-485 only","RS-485 + Wi-Fi","RS-485 + 4G"];
+const B=[["MCU, power, protection","c","aaaaa",Z,Z,0,500,900,"Same part on every variant"],
+["Display and keys","c","aaaxa",Z,Z,0,120,250,"Gateway uses LEDs instead"],
+["Status LEDs","c","xxxax",Z,Z,0,20,40,"Gateway only"],
+["Enclosure, wiring","c","aaaaa",Z,Z,0,250,500,""],
+["Assembly, test, pack","c","aaaaa",Z,Z,0,190,400,""],
+["Digital inputs","i","aaaxa",[8,6,6,0,10],[1,3,2,0,0],1,15,30,"Isolator ICs; fit 6 to 10 channels"],
+["4–20 mA inputs","i","oaoxa",[0,2,0,0,3],[1,1,1,0,0],1,60,120,"Shunt and op-amp stage; UF trends"],
+["Pulse input (flow)","i","oaoxa",[0,1,0,0,1],[1,0,1,0,0],1,30,60,"Schmitt buffer for flow pulses"],
+["Conductivity, temp","i","axxxa",[2,0,0,0,2],Z,0,250,600,"Op-amp, ADC, switch; RO only"],
+["Current sensing (CT)","i","ooaxa",[0,0,2,0,2],[2,2,0,0,0],1,80,150,"Dry-run and overload on pumps"],
+["Relay outputs","o","aaaxa",[6,9,3,0,12],[0,1,1,0,0],1,60,100,"One 8-channel driver; UF adds a second"],
+["Relay expansion","o","xaxxa",Z,Z,0,80,150,"Extra connector and PCB area for UF"],
+["24 V valve supply","o","aaaxa",Z,Z,0,[100,300,100,0,300],[200,600,200,0,600],"UF runs several valves at once"],
+["RTC and FRAM","c","oaooa",Z,Z,0,60,120,"UF cycle timing and logs"],
+["RS-485 isolated port","m","oooaa",[0,0,0,1,1],[1,1,1,1,1],0,150,350,"Isolated transceiver, DC-DC, TVS, termination"],
+["IoT module","m","oooaa",[0,0,0,1,1],[1,1,1,0,0],0,200,400,"Wi-Fi ₹200–400, 4G ₹800–1,500; UART to MCU"]];
+let p=4,cn=3;
+const f=n=>"₹"+Math.round(n).toLocaleString("en-IN"),R=(a,b)=>f(a)+"–"+f(b).slice(1),pk=(v,i)=>Array.isArray(v)?v[i]:v;
+const cv=q=>q==3&&cn<2?2:cn;
+function rows(q,c){return B.map((b,i)=>{let n=i==14?(c>=1||q==3?1:0):i==15?(c>=2||q==3?1:0):b[5]?b[3][q]:(b[2][q]=="a"?1:0);
+ let lo=pk(b[6],q),hi=pk(b[7],q);if(i==15&&c==3){lo=800;hi=1500}return{n:b[0],q:n,lo:lo,hi:hi,L:n*lo,H:n*hi}}).filter(r=>r.q)}
+const tot=(q,c)=>rows(q,c).reduce((a,r)=>[a[0]+r.L,a[1]+r.H],[0,0]);
+function st(b,i,q){if(i==14)return cv(q)>=1||q==3?"a":"o";if(i==15)return cv(q)>=2||q==3?"a":"o";return b[2][q]}
+function draw(){const c=cv(p),g={i:"",c:"",o:"",m:""};
+ B.forEach((b,i)=>{if(i==3||i==4)return;g[b[1]]+='<div class="ch '+st(b,i,p)+'">'+b[0]+'</div>'});
+ bd.innerHTML='<div><h3>Inputs</h3>'+g.i+'</div><div><h3>Core and memory</h3>'+g.c+'</div><div><h3>Outputs</h3>'+g.o+'</div><div><h3>Communication</h3>'+g.m+'</div>';
+ const ioR=B.filter(b=>b[3].some(x=>x)||b[4].some(x=>x));let h='<table><tr><th>Channel type</th>'+PN.map(x=>'<th>'+x+'</th>').join("")+'</tr>';
+ ioR.forEach(b=>{h+='<tr><td>'+b[0]+'</td>'+PN.map((x,k)=>'<td>'+b[3][k]+(b[4][k]?' <span class="l">+ '+b[4][k]+'</span>':'')+'</td>').join("")+'</tr>'});
+ const S=k=>ioR.reduce((a,b)=>a+b[k],0),sm=(a,k)=>a.reduce((s,b)=>s+b[k],0);
+ h+='<tr class="t"><td>Total required</td>'+PN.map((x,k)=>'<td>'+ioR.reduce((s,b)=>s+b[3][k],0)+'</td>').join("")+'</tr><tr><td>Optional</td>'+PN.map((x,k)=>'<td>'+ioR.reduce((s,b)=>s+b[4][k],0)+'</td>').join("")+'</tr></table>';io.innerHTML=h;
+ h='<table><tr><th>IC or block</th>'+PN.map(x=>'<th>'+x+'</th>').join("")+'<th>What changes</th></tr>';
+ B.forEach((b,i)=>{if(i==3||i==4)return;h+='<tr><td>'+b[0]+'</td>'+PN.map((x,k)=>{const s=st(b,i,k);return'<td><span class="p '+s+'">'+({a:"Fit",o:"Opt",x:"Skip"})[s]+'</span></td>'}).join("")+'<td class="l">'+b[8]+'</td></tr>'});ic.innerHTML=h+'</table>';
+ const r=rows(p,c),t=tot(p,c),cm0=r.filter(x=>x.n=="RS-485 isolated port"||x.n=="IoT module").reduce((a,x)=>[a[0]+x.L,a[1]+x.H],[0,0]);
+ ck.innerHTML=[[R(t[0],t[1]),"estimated unit cost, "+PN[p]],[f((t[0]+t[1])/2),"midpoint estimate"],[cm0[1]?R(cm0[0],cm0[1]):"₹0","connectivity share"],[CN[c],"connectivity option"]].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join("");
+ h='<table><tr><th>Item</th><th>Qty</th><th>Unit ₹</th><th>Line total ₹</th></tr>';
+ r.forEach(x=>{h+='<tr><td>'+x.n+'</td><td>'+x.q+'</td><td>'+(x.lo==x.hi?x.lo:x.lo+"–"+x.hi)+'</td><td>'+x.L.toLocaleString("en-IN")+"–"+x.H.toLocaleString("en-IN")+'</td></tr>'});
+ ct.innerHTML=h+'<tr class="t"><td>Total</td><td></td><td></td><td>'+t[0].toLocaleString("en-IN")+"–"+t[1].toLocaleString("en-IN")+'</td></tr></table>';
+ const all=PN.map((x,k)=>tot(k,c)),mx=Math.max(...all.map(a=>a[1]));
+ cb.innerHTML=PN.map((x,k)=>'<div class="r'+(k==4?" s":"")+'"><span>'+x+'</span><div class="tr"><i style="left:'+all[k][0]/mx*100+'%;width:'+(all[k][1]-all[k][0])/mx*100+'%"></i><u style="left:'+(all[k][0]+all[k][1])/2/mx*100+'%"></u></div><span>'+R(all[k][0],all[k][1])+'</span></div>').join("");
+ const s4=all.slice(0,4).reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]);
+ cm.innerHTML=[[R(s4[0],s4[1]),"one unit of each of the four SKUs"],[R(all[4][0]*4,all[4][1]*4),"four universal boards"],[R(all[4][0],all[4][1]),"one universal board"]].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join("");
+ document.querySelectorAll("#sp button").forEach((x,k)=>x.classList.toggle("on",k==p));document.querySelectorAll("#sc button").forEach((x,k)=>x.classList.toggle("on",k==c))}
+sp.innerHTML=PN.map((x,k)=>'<button>'+x+(k==4?" board":" profile")+'</button>').join("");sc.innerHTML=CN.map(x=>'<button>'+x+'</button>').join("");
+document.querySelectorAll("#sp button").forEach((x,k)=>x.onclick=()=>{p=k;draw()});document.querySelectorAll("#sc button").forEach((x,k)=>x.onclick=()=>{cn=k;draw()});draw();
+</script></body></html>
